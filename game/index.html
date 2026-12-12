@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bramble &amp; Bloom — a clay garden maze</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='19' r='11' fill='%2322C55E'/%3E%3Cellipse cx='21' cy='6' rx='6' ry='3' fill='%2315803D' transform='rotate(-30 21 6)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">
+      <span id="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>Bramble &amp; Bloom</h1>
+        <p id="brand-sub">A clay garden maze with keys, beetles and a filling map</p>
+      </div>
+    </div>
+    <div id="hud-bar" aria-label="Run status">
+      <span id="hud-level" class="hud-chip">Level 1 · First Furrow</span>
+      <span id="hud-time" class="hud-chip">Time 0:00 / Par 0:00</span>
+      <span id="hud-steps" class="hud-chip">Steps 0</span>
+      <span id="hud-stars" class="hud-chip">Stars 0 / 3</span>
+      <span id="hud-keys" class="hud-chip">Keys 0</span>
+      <span id="hud-hearts" class="hud-chip">
+        <span id="heart-shapes" aria-hidden="true">
+          <svg class="heart-shape" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-9.8-9.2C.6 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.1 3.6 3.5 6.8C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1,0)"/></svg>
+          <svg class="heart-shape" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-9.8-9.2C.6 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.1 3.6 3.5 6.8C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1,0)"/></svg>
+          <svg class="heart-shape" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-9.8-9.2C.6 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.1 3.6 3.5 6.8C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1,0)"/></svg>
+        </span>
+        <span id="hud-hearts-text">Hearts 3 / 3</span>
+      </span>
+    </div>
+  </header>
+
+  <main id="layout">
+    <section id="stage-wrap">
+      <div id="stage">
+        <canvas id="game-canvas" width="620" height="540" aria-label="Maze play area"></canvas>
+
+        <div id="level-card" class="hidden" aria-live="polite">
+          <p id="level-card-tier">Tier Sprout</p>
+          <h2 id="level-card-name">First Furrow</h2>
+          <p id="level-card-meta">Seed 1201</p>
+        </div>
+
+        <div id="overlay-title" class="overlay">
+          <h2 class="overlay-title">Bramble &amp; Bloom</h2>
+          <p class="overlay-pitch">Guide Pip the sprout through clay hedge mazes to the gold gate. Fetch keys, dodge beetles and thorns, and watch the map fill as you explore.</p>
+          <div class="overlay-actions">
+            <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+            <button id="btn-title-help" class="btn" type="button">How to play</button>
+            <button id="btn-title-levels" class="btn" type="button">Levels</button>
+          </div>
+          <ul id="feature-list">
+            <li>12 levels in 3 tiers: Sprout, Bloom, Bramble</li>
+            <li>2 maze algorithms: recursive backtracker and Prim, each level seeded</li>
+            <li>Gold keys open pink doors; beetles patrol and chase; thorns cost a heart</li>
+            <li>4 dusk levels with a torch radius; a map that fills as you explore</li>
+            <li>Timed runs with par times and 1 to 3 star ratings; progress saved</li>
+            <li>Keyboard, mouse click-to-walk, swipe and D-pad controls</li>
+            <li>Procedural sound effects and a music loop, with a mute toggle</li>
+          </ul>
+        </div>
+
+        <div id="overlay-levels" class="overlay hidden">
+          <h2 class="overlay-title">Choose a level</h2>
+          <div id="level-grid"></div>
+          <div class="overlay-actions">
+            <button id="btn-levels-back" class="btn" type="button">Back</button>
+          </div>
+        </div>
+
+        <div id="overlay-pause" class="overlay hidden">
+          <h2 class="overlay-title">Paused</h2>
+          <div class="overlay-actions column">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn" type="button">Restart level</button>
+            <button id="btn-pause-levels" class="btn" type="button">Levels</button>
+            <button id="btn-pause-mute" class="btn" type="button">Sound: on</button>
+          </div>
+        </div>
+
+        <div id="overlay-win" class="overlay hidden">
+          <h2 class="overlay-title">Through the gate</h2>
+          <p id="win-rating" class="win-rating">Rating: 3 of 3</p>
+          <dl id="win-stats" class="stats-list"></dl>
+          <div class="overlay-actions">
+            <button id="btn-win-next" class="btn btn-primary" type="button">Next level</button>
+            <button id="btn-win-replay" class="btn" type="button">Replay</button>
+            <button id="btn-win-levels" class="btn" type="button">Levels</button>
+          </div>
+        </div>
+
+        <div id="overlay-fail" class="overlay hidden">
+          <h2 class="overlay-title">Pip is worn out</h2>
+          <p class="overlay-pitch">Three hits ended this run. The maze is the same seed, so the route you learned still works.</p>
+          <dl id="fail-stats" class="stats-list"></dl>
+          <div class="overlay-actions">
+            <button id="btn-fail-retry" class="btn btn-primary" type="button">Retry</button>
+            <button id="btn-fail-levels" class="btn" type="button">Levels</button>
+          </div>
+        </div>
+
+        <div id="overlay-help" class="overlay hidden">
+          <h2 class="overlay-title">How to play</h2>
+          <div id="help-body">
+            <h3>Goal</h3>
+            <p>Reach the gold gate marked EXIT. A wrong turn costs you: the timer keeps running, steps keep counting, and beetles keep moving.</p>
+            <h3>Controls</h3>
+            <ul>
+              <li>Arrow keys or WASD: move. P or Esc: pause. R: restart. M: mute. Enter: confirm.</li>
+              <li>Mouse or tap: click a floor tile and Pip walks there. A key press cancels the walk.</li>
+              <li>D-pad: press and hold to move. Swipe on the maze to set a direction.</li>
+            </ul>
+            <h3>Legend</h3>
+            <ul id="legend-list">
+              <li><span class="swatch sw-pip"></span> Pip, the sprout you guide</li>
+              <li><span class="swatch sw-hedge"></span> Violet hedge wall with pink flower dots</li>
+              <li><span class="swatch sw-exit"></span> Gold gate with flag and EXIT sign: the way out</li>
+              <li><span class="swatch sw-key"></span> Gold key: opens one pink door</li>
+              <li><span class="swatch sw-door"></span> Pink door: blocks Pip until a key opens it; beetles slip under doors</li>
+              <li><span class="swatch sw-star"></span> Gold star: collect all of them for the third rating star</li>
+              <li><span class="swatch sw-thorn"></span> Red thorn spikes: stepping on them costs a heart</li>
+              <li><span class="swatch sw-beetle"></span> Striped beetle: patrols, then chases when close; touching it costs a heart</li>
+              <li><span class="swatch sw-dusk"></span> Dusk torch: in dusk levels only the lit radius around Pip is visible</li>
+              <li><span class="swatch sw-map"></span> Garden map: fills as you explore; unexplored ground stays dark</li>
+            </ul>
+            <h3>Seeds and ratings</h3>
+            <p>Each level shows its seed in the HUD. The same seed always grows the same maze, so a level is reproducible. Rating: 1 star for finishing, plus 1 for beating par time, plus 1 for collecting every star. Dusk levels darken the maze outside the torch radius, but the map still records every tile you have explored.</p>
+          </div>
+          <div class="overlay-actions">
+            <button id="btn-help-close" class="btn btn-primary" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="controls-row">
+        <div id="dpad" aria-label="Direction pad">
+          <button class="dpad-btn dpad-up" type="button" data-dx="0" data-dy="-1" aria-label="Move up">Up</button>
+          <button class="dpad-btn dpad-left" type="button" data-dx="-1" data-dy="0" aria-label="Move left">Left</button>
+          <button class="dpad-btn dpad-down" type="button" data-dx="0" data-dy="1" aria-label="Move down">Down</button>
+          <button class="dpad-btn dpad-right" type="button" data-dx="1" data-dy="0" aria-label="Move right">Right</button>
+        </div>
+        <div id="action-buttons">
+          <button id="btn-pause" class="btn" type="button">Pause</button>
+          <button id="btn-restart" class="btn" type="button">Restart</button>
+          <button id="btn-mute" class="btn" type="button">Sound: on</button>
+          <button id="btn-help" class="btn" type="button">Help</button>
+          <button id="btn-levels" class="btn" type="button">Levels</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="side-panel">
+      <div class="panel-card">
+        <h2>Map — fills as you explore</h2>
+        <canvas id="map-canvas" width="300" height="252" aria-label="Garden map that fills as you explore"></canvas>
+        <p id="hud-explored" class="panel-line">Explored 0%</p>
+        <p id="hud-seed" class="panel-line">Seed 1201</p>
+      </div>
+      <div class="panel-card">
+        <h2>Run</h2>
+        <p id="panel-level" class="panel-line">Level 1 of 12 · Tier Sprout</p>
+        <p id="panel-goal" class="panel-line">Reach the gold EXIT gate.</p>
+        <p id="panel-rating" class="panel-line">Rating: finish, beat par, collect every star.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="footer">
+    <p>Bramble &amp; Bloom: 12 seeded levels, 2 maze algorithms, keys and doors, chasing beetles, thorns, stars, dusk torch levels, and a map that fills as you explore.</p>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
