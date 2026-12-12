@@ -4,6 +4,10 @@
 [![rank](https://make.fun/badge/best-maze-game-20261212-1200/usb-star001/bramble-bloom-maze/rank.svg)](https://make.fun/c/best-maze-game-20261212-1200)
 [![reward](https://make.fun/badge/best-maze-game-20261212-1200/usb-star001/bramble-bloom-maze/reward.svg)](https://make.fun/c/best-maze-game-20261212-1200)
 
+**[▶ Play Bramble & Bloom in your browser](https://usb-star001.github.io/bramble-bloom-maze/)** — no install, works on phone and desktop.
+
+[![Bramble & Bloom cover](screenshots/1-cover.jpg)](https://usb-star001.github.io/bramble-bloom-maze/)
+
 Bramble & Bloom is a maze game set in a clay garden. You guide Pip, a round green sprout, through violet hedge mazes to a gold gate marked EXIT. The game runs in a desktop browser from static files, with no build step and no network requests.
 
 ## What is in the game
